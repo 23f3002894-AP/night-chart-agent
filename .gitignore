@@ -1,0 +1,5 @@
+config.json
+storage_state.json
+browser_profile/
+runs_log/
+__pycache__/

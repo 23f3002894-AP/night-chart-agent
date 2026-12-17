@@ -1,0 +1,42 @@
+name: GA6 Night Chart Watch (Optional 24x7)
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  check-and-solve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright & Pillow
+        run: |
+          pip install playwright pillow
+          playwright install --with-deps chromium
+
+      - name: Restore saved browser cookies (storage_state.json)
+        env:
+          STORAGE_STATE_B64: ${{ secrets.STORAGE_STATE_B64 }}
+        run: |
+          python -c "import os, base64; open('storage_state.json','wb').write(base64.b64decode(os.environ['STORAGE_STATE_B64']))"
+
+      - name: Run single GA6 check
+        env:
+          CI: 'true'
+          GA6_URL: ${{ secrets.GA6_URL }}
+          LLM_PROVIDER: ${{ secrets.LLM_PROVIDER }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          GH_PAT: ${{ secrets.GH_PAT || github.token }}
+          GITHUB_OWNER: ${{ secrets.GH_OWNER || github.repository_owner }}
+          GITHUB_REPO: ${{ secrets.GITHUB_REPO }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python agent.py --once
