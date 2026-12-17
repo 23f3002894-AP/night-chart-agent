@@ -36,7 +36,7 @@ jobs:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           GH_PAT: ${{ secrets.GH_PAT || github.token }}
           GITHUB_OWNER: ${{ secrets.GH_OWNER || github.repository_owner }}
-                   GITHUB_REPO: ${{ secrets.TARGET_REPO || secrets.GH_REPO || github.event.repository.name }}
+          GITHUB_REPO: ${{ secrets.TARGET_REPO || secrets.GH_REPO || github.event.repository.name }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python agent.py --once
