@@ -1,0 +1,4 @@
+1. Open chart and inspect pixel locations of bars/points.
+2. Map pixel positions to chart axes.
+3. Extract 12 whole-dollar values.
+4. Format as JSON with assignment and values.
