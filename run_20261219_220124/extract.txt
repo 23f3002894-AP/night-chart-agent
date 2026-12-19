@@ -1,0 +1,4 @@
+# Instructions
+1. Monitor chart availability.
+2. Extract SVG/Canvas data points.
+3. Generate report.json.
