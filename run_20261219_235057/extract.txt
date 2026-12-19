@@ -1,1 +1,1 @@
-Automated data extraction agent script and instructions.
+Automated data extraction agent script and instructions for parsing the chart image and generating report.json.
