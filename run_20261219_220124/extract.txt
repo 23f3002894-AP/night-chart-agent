@@ -1,4 +1,4 @@
 # Instructions
 1. Monitor chart availability.
-2. Extract SVG/Canvas data points.
-3. Generate report.json.
+2. Extract SVG/Canvas data points once chart is loaded.
+3. Populate report.json with extracted assignment ID and 12 date values.
