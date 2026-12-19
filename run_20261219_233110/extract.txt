@@ -1,0 +1,4 @@
+1. Access GA6 and open the chart.
+2. Read values for 12 dates.
+3. Format as a JSON object with 'assignment' and 'values'.
+4. Commit report.json, README.md, and extract.txt.
