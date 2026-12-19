@@ -1,0 +1,4 @@
+1. Open the chart image provided in the assessment.
+2. Read the 12 date codes (D01 to D12) and their corresponding whole-dollar revenue values from the y-axis.
+3. Format the data into the requested JSON structure containing 'assignment' and 'values'.
+4. Publish the files to GitHub in the designated run folder.
