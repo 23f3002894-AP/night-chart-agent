@@ -1,1 +1,1 @@
-Chart was closed during this run.
+The chart was closed during this run. Agent stands by to poll and extract chart data once opened.
