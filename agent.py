@@ -364,17 +364,31 @@ Return ONLY valid JSON with this exact schema:
 def locate_question_container(page, anchor_text: str):
     js = """(anchor) => {
       document.querySelectorAll('[data-night-agent-target]').forEach(e => e.removeAttribute('data-night-agent-target'));
+      const hashId = (location.hash || '').replace(/^#/, '');
+      if (hashId) {
+        const byHash = document.getElementById(hashId);
+        if (byHash) {
+          const card = byHash.closest('section, article, .card, fieldset, form') || byHash.parentElement || byHash;
+          if (card && (card.innerText || '').toLowerCase().includes(anchor.toLowerCase())) {
+            card.setAttribute('data-night-agent-target', '1');
+            return true;
+          }
+        }
+      }
       const target = anchor.toLowerCase();
       const all = Array.from(document.querySelectorAll('section, article, div, fieldset, form'));
       let best = null;
       let bestLen = Infinity;
       for (const el of all) {
+        if (el.tagName === 'BODY' || el.tagName === 'HTML') continue;
         const txt = (el.innerText || '').toLowerCase();
-        if (txt.includes(target) && txt.length < bestLen && txt.length > target.length) {
-          if (el.tagName !== 'BODY' && el.tagName !== 'HTML') {
-            best = el;
-            bestLen = txt.length;
-          }
+        if (!txt.includes(target) || txt.length <= target.length + 10) continue;
+        // Never pick a giant page wrapper that includes unrelated questions
+        if (txt.includes('how much can ai do') || txt.includes('cost of ai generation')) continue;
+        const hasSignal = /no chart currently available|best score/i.test(txt) || el.querySelector('input, svg, canvas, img');
+        if (hasSignal && txt.length < bestLen) {
+          best = el;
+          bestLen = txt.length;
         }
       }
       if (!best) return null;
@@ -384,7 +398,12 @@ def locate_question_container(page, anchor_text: str):
     found = page.evaluate(js, anchor_text)
     if not found:
         return None
-    return page.locator('[data-night-agent-target="1"]').first
+    loc = page.locator('[data-night-agent-target="1"]').first
+    try:
+        loc.scroll_into_view_if_needed()
+    except Exception:
+        pass
+    return loc
 
 
 def inspect_question_state(container) -> dict:
@@ -497,11 +516,16 @@ def mode_login(cfg: dict) -> None:
         browser, ctx, page = open_browser_session(p, {**cfg, "headless": False})
         page.goto(cfg["ga6_url"], wait_until="domcontentloaded")
         print("\n>>> Log into GA6 in the opened Chrome window until you see the question.")
-        print(">>> Once logged in, return here and press ENTER to save session & exit.\n")
+        print(">>> IMPORTANT: Leave the Chrome window OPEN, return here, and press ENTER.\n")
         input()
         ctx.storage_state(path=str(STORAGE_STATE_PATH))
+        state_data = json.loads(STORAGE_STATE_PATH.read_text(encoding="utf-8"))
+        log(
+            f"Saved {STORAGE_STATE_PATH.name}: {len(state_data.get('cookies', []))} cookies, "
+            f"{len(state_data.get('origins', []))} origins."
+        )
         close_browser_session(browser, ctx)
-    log(f"Login profile saved (+ exported {STORAGE_STATE_PATH.name}).")
+    log("Login profile saved.")
 
 
 def mode_test(cfg: dict) -> None:
@@ -555,6 +579,9 @@ def mode_test(cfg: dict) -> None:
         if container:
             st = inspect_question_state(container)
             log(f"Found GA6 question block! hasNoChart={st['hasNoChart']}, text_preview={st['text'][:140]!r}")
+            ctx.storage_state(path=str(STORAGE_STATE_PATH))
+            sd = json.loads(STORAGE_STATE_PATH.read_text(encoding="utf-8"))
+            log(f"Exported {STORAGE_STATE_PATH.name}: {len(sd.get('cookies', []))} cookies, {len(sd.get('origins', []))} origins.")
         else:
             log("Warning: could not locate question anchor text on page (make sure you ran --login first).")
         close_browser_session(browser, ctx)
@@ -682,10 +709,15 @@ def mode_once(cfg: dict) -> None:
         browser, ctx, page = open_browser_session(p, cfg)
         try:
             page.goto(cfg["ga6_url"], wait_until="domcontentloaded")
-            time.sleep(4)
-            container = locate_question_container(page, anchor)
+            container = None
+            for _ in range(8):
+                time.sleep(2)
+                container = locate_question_container(page, anchor)
+                if container:
+                    break
             if not container:
-                msg = "GA6 question anchor not found (session may need --login)."
+                body_preview = page.evaluate("() => (document.body?.innerText || '').slice(0, 220)")
+                msg = f"GA6 question anchor not found (title={page.title()!r}, preview={body_preview!r})."
                 log(msg)
                 tg_send_message(cfg, msg)
                 return
