@@ -1,0 +1,1 @@
+Automated agent script used to extract chart values and publish report.json.
