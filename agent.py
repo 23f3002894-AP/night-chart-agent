@@ -78,6 +78,9 @@ def load_config() -> dict:
         if val:
             cfg[cfg_key] = val
 
+    if not cfg.get("github_repo") and cfg.get("target_repo"):
+        cfg["github_repo"] = cfg["target_repo"]
+
     if not cfg.get("ga6_url"):
         raise FileNotFoundError(
             f"Missing {CONFIG_PATH} (or GA6_URL env). Copy config.example.json to config.json and fill in your keys."
@@ -533,11 +536,13 @@ def mode_test(cfg: dict) -> None:
     from playwright.sync_api import sync_playwright
 
     log("1/4 Testing GitHub REST API write...")
-    test_path = "runs/_healthcheck/ping.txt"
+    test_path = "runs/healthcheck/ping.txt"
     github_put_file(cfg, test_path, f"ok {datetime.now().isoformat()}\n".encode("utf-8"), "Night agent healthcheck")
+    pages_url = f"https://{cfg['github_owner'].lower()}.github.io/{cfg['github_repo']}/{test_path}"
     raw_url = f"https://raw.githubusercontent.com/{cfg['github_owner']}/{cfg['github_repo']}/{cfg.get('github_branch','main')}/{test_path}"
     if wait_for_url_200(raw_url, timeout_s=30):
         log(f"GitHub upload + fetch OK: {raw_url}")
+        log(f"GitHub Pages URL (takes ~30-60s on first deploy): {pages_url}")
     else:
         log(f"Warning: uploaded to GitHub, but {raw_url} did not return 200 within 30s (is repo public?).")
 
