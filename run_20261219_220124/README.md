@@ -1,2 +1,3 @@
 # Night Chart Agent Report
-Chart is currently closed. Awaiting window opening.
+
+Chart window status is open. Monitoring for active chart data points.
