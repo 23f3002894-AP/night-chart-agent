@@ -1,0 +1,4 @@
+1. Access the GA6 chart page.
+2. Read the exact revenue values for all 12 dates from the rendered chart image.
+3. Format the extracted data as a JSON object containing the assignment ID and a map of date codes to whole-dollar integers.
+4. Commit the files report.json, README.md, and extract.txt.
