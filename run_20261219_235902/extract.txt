@@ -1,0 +1,4 @@
+1. Access GA6 and open the chart.
+2. Read values for the 12 date codes.
+3. Format as a JSON object containing 'assignment' and 'values'.
+4. Publish report.json, README.md, and extract.txt to GitHub.
