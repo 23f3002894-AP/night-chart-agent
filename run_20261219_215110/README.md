@@ -1,3 +1,3 @@
 # Night Chart Agent Report
 
-Waiting for the chart to open to extract values.
+The chart is currently closed. Waiting for the chart to open to extract values.
