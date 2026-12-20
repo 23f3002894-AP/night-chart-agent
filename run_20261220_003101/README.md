@@ -1,3 +1,3 @@
 # Night Chart Agent
 
-Waiting for chart to open and render.
+Waiting for the chart to open.
