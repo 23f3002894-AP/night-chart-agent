@@ -1,0 +1,4 @@
+1. Access the chart screenshot.
+2. Extract revenue values for all 12 dates.
+3. Format as a JSON object with assignment and values mapping date codes to whole-dollar integers.
+4. Commit report.json, README.md, and extract.txt.
