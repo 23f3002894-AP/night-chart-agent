@@ -1,0 +1,5 @@
+1. Access the GA6 portal.
+2. Open the chart during the active window.
+3. Extract data points for all 12 dates.
+4. Format as JSON with assignment ID and values mapping date codes to whole-dollar integers.
+5. Commit and push files to GitHub.
